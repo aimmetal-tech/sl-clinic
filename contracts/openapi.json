@@ -1,0 +1,796 @@
+{
+  "components": {
+    "schemas": {
+      "Auth": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          },
+          "type": {
+            "const": "auth",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "token"
+        ],
+        "title": "Auth",
+        "type": "object"
+      },
+      "AuthOk": {
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "clinician",
+              "patient"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "type": {
+            "const": "auth.ok",
+            "default": "auth.ok",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "title": "AuthOk",
+        "type": "object"
+      },
+      "ClientEvent": {
+        "discriminator": {
+          "mapping": {
+            "auth": "#/components/schemas/Auth",
+            "recording.start": "#/components/schemas/RecordingStart",
+            "recording.stop": "#/components/schemas/RecordingStop"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Auth"
+          },
+          {
+            "$ref": "#/components/schemas/RecordingStart"
+          },
+          {
+            "$ref": "#/components/schemas/RecordingStop"
+          }
+        ]
+      },
+      "ClipUpdated": {
+        "additionalProperties": false,
+        "properties": {
+          "clip": {
+            "$ref": "#/components/schemas/ClipView"
+          },
+          "type": {
+            "const": "clip.updated",
+            "default": "clip.updated",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clip"
+        ],
+        "title": "ClipUpdated",
+        "type": "object"
+      },
+      "ClipView": {
+        "additionalProperties": false,
+        "properties": {
+          "clipId": {
+            "title": "Clipid",
+            "type": "string"
+          },
+          "correctedText": {
+            "title": "Correctedtext",
+            "type": "string"
+          },
+          "endMs": {
+            "title": "Endms",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "rawText": {
+            "title": "Rawtext",
+            "type": "string"
+          },
+          "reviewFlags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewflags",
+            "type": "array"
+          },
+          "reviewNote": {
+            "title": "Reviewnote",
+            "type": "string"
+          },
+          "reviewStatus": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "repeat_requested"
+            ],
+            "title": "Reviewstatus",
+            "type": "string"
+          },
+          "sequence": {
+            "title": "Sequence",
+            "type": "integer"
+          },
+          "sessionId": {
+            "title": "Sessionid",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "mock",
+              "live",
+              "replay"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "startMs": {
+            "title": "Startms",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "recognizing",
+              "correcting",
+              "completed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "streamId": {
+            "title": "Streamid",
+            "type": "string"
+          },
+          "streamOrder": {
+            "title": "Streamorder",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clipId",
+          "sessionId",
+          "streamId",
+          "streamOrder",
+          "sequence",
+          "startMs",
+          "endMs",
+          "source",
+          "status",
+          "version",
+          "rawText",
+          "correctedText",
+          "reviewFlags",
+          "reviewStatus",
+          "reviewNote",
+          "error"
+        ],
+        "title": "ClipView",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Health": {
+        "additionalProperties": false,
+        "properties": {
+          "pipeline": {
+            "const": "mock",
+            "default": "mock",
+            "title": "Pipeline",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "Health",
+        "type": "object"
+      },
+      "JoinRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "pairToken": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Pairtoken",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pairToken"
+        ],
+        "title": "JoinRequest",
+        "type": "object"
+      },
+      "LiveError": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "const": "error",
+            "default": "error",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "LiveError",
+        "type": "object"
+      },
+      "RecordingStart": {
+        "additionalProperties": false,
+        "properties": {
+          "mimeType": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Mimetype",
+            "type": "string"
+          },
+          "type": {
+            "const": "recording.start",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "mimeType"
+        ],
+        "title": "RecordingStart",
+        "type": "object"
+      },
+      "RecordingStarted": {
+        "additionalProperties": false,
+        "properties": {
+          "streamId": {
+            "title": "Streamid",
+            "type": "string"
+          },
+          "type": {
+            "const": "recording.started",
+            "default": "recording.started",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "streamId"
+        ],
+        "title": "RecordingStarted",
+        "type": "object"
+      },
+      "RecordingStop": {
+        "additionalProperties": false,
+        "properties": {
+          "streamId": {
+            "title": "Streamid",
+            "type": "string"
+          },
+          "type": {
+            "const": "recording.stop",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "streamId"
+        ],
+        "title": "RecordingStop",
+        "type": "object"
+      },
+      "RecordingStopped": {
+        "additionalProperties": false,
+        "properties": {
+          "streamId": {
+            "title": "Streamid",
+            "type": "string"
+          },
+          "type": {
+            "const": "recording.stopped",
+            "default": "recording.stopped",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "streamId"
+        ],
+        "title": "RecordingStopped",
+        "type": "object"
+      },
+      "ReviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reviewNote": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Reviewnote",
+            "type": "string"
+          },
+          "reviewStatus": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "repeat_requested"
+            ],
+            "title": "Reviewstatus",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewStatus"
+        ],
+        "title": "ReviewRequest",
+        "type": "object"
+      },
+      "ServerEvent": {
+        "discriminator": {
+          "mapping": {
+            "auth.ok": "#/components/schemas/AuthOk",
+            "clip.updated": "#/components/schemas/ClipUpdated",
+            "error": "#/components/schemas/LiveError",
+            "recording.started": "#/components/schemas/RecordingStarted",
+            "recording.stopped": "#/components/schemas/RecordingStopped",
+            "session.snapshot": "#/components/schemas/SnapshotEvent"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AuthOk"
+          },
+          {
+            "$ref": "#/components/schemas/RecordingStarted"
+          },
+          {
+            "$ref": "#/components/schemas/RecordingStopped"
+          },
+          {
+            "$ref": "#/components/schemas/SnapshotEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ClipUpdated"
+          },
+          {
+            "$ref": "#/components/schemas/LiveError"
+          }
+        ]
+      },
+      "SessionCreated": {
+        "additionalProperties": false,
+        "properties": {
+          "clinicianToken": {
+            "title": "Cliniciantoken",
+            "type": "string"
+          },
+          "pairToken": {
+            "title": "Pairtoken",
+            "type": "string"
+          },
+          "sessionId": {
+            "title": "Sessionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "pairToken",
+          "clinicianToken"
+        ],
+        "title": "SessionCreated",
+        "type": "object"
+      },
+      "SessionJoined": {
+        "additionalProperties": false,
+        "properties": {
+          "patientToken": {
+            "title": "Patienttoken",
+            "type": "string"
+          },
+          "sessionId": {
+            "title": "Sessionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "patientToken"
+        ],
+        "title": "SessionJoined",
+        "type": "object"
+      },
+      "SessionSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "clips": {
+            "items": {
+              "$ref": "#/components/schemas/ClipView"
+            },
+            "title": "Clips",
+            "type": "array"
+          },
+          "paired": {
+            "title": "Paired",
+            "type": "boolean"
+          },
+          "sessionId": {
+            "title": "Sessionid",
+            "type": "string"
+          },
+          "streams": {
+            "items": {
+              "$ref": "#/components/schemas/StreamView"
+            },
+            "title": "Streams",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sessionId",
+          "paired",
+          "streams",
+          "clips"
+        ],
+        "title": "SessionSnapshot",
+        "type": "object"
+      },
+      "SnapshotEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/SessionSnapshot"
+          },
+          "type": {
+            "const": "session.snapshot",
+            "default": "session.snapshot",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session"
+        ],
+        "title": "SnapshotEvent",
+        "type": "object"
+      },
+      "StreamView": {
+        "additionalProperties": false,
+        "properties": {
+          "bytesReceived": {
+            "title": "Bytesreceived",
+            "type": "integer"
+          },
+          "ordinal": {
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "recording",
+              "completed",
+              "interrupted"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "streamId": {
+            "title": "Streamid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "streamId",
+          "ordinal",
+          "state",
+          "bytesReceived"
+        ],
+        "title": "StreamView",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "Sign Clinic Demo",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/clips/{clip_id}/review": {
+      "post": {
+        "operationId": "review_api_clips__clip_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clip_id",
+            "required": true,
+            "schema": {
+              "title": "Clip Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClipView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review"
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/api/sessions": {
+      "post": {
+        "operationId": "create_session_api_sessions_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Create Session"
+      }
+    },
+    "/api/sessions/join": {
+      "post": {
+        "operationId": "join_api_sessions_join_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionJoined"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Join"
+      }
+    },
+    "/api/sessions/{session_id}": {
+      "get": {
+        "operationId": "snapshot_api_sessions__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionSnapshot"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Snapshot"
+      }
+    }
+  }
+}

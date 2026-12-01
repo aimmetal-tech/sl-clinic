@@ -1,0 +1,31 @@
+[project]
+name = "signclinic"
+version = "0.1.0"
+description = "手语问诊 Demo API and independent mock worker"
+requires-python = ">=3.12,<3.13"
+dependencies = ["fastapi>=0.115,<1", "uvicorn[standard]>=0.32,<1", "sqlalchemy>=2.0,<2.1", "pymysql[rsa]>=1.1,<2", "pydantic-settings>=2.6,<3", "alembic>=1.14,<2"]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.17.0",
+    "pytest>=8,<10",
+    "ruff>=0.9,<1",
+]
+
+[project.scripts]
+signclinic-db = "signclinic.db.migrate:main"
+signclinic-contracts = "signclinic.api.contracts:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

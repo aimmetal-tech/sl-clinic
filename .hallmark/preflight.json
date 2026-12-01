@@ -1,0 +1,19 @@
+{
+  "scanned": "2026-12-01",
+  "findings": {
+    "material": "docs/source-plan.md:7-8,80-81；空仓库，无已有产品界面",
+    "fonts": "用户要求思源黑体优先，web/src/app/tokens.css",
+    "framework": "React + TypeScript + pnpm；Oxc 工具链",
+    "direction": "用户明确选定 A 青绿会诊（Dose）"
+  },
+  "preserve": [
+    "双端流程",
+    "Mock 来源",
+    "精简文案"
+  ],
+  "introduce": [
+    "译文与复核并排",
+    "暖白/深绿 token",
+    "录制与连接状态"
+  ]
+}

@@ -1,0 +1,37 @@
+name: signclinic
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: signclinic
+      MYSQL_USER: signclinic
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?copy .env.example to .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?copy .env.example to .env}
+    ports:
+      - '127.0.0.1:${MYSQL_PORT:-23306}:3306'
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  mysql-test:
+    image: mysql:8.4
+    profiles: [test]
+    environment:
+      MYSQL_DATABASE: signclinic_test
+      MYSQL_USER: signclinic
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?copy .env.example to .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?copy .env.example to .env}
+    ports:
+      - '127.0.0.1:${MYSQL_TEST_PORT:-23307}:3306'
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+volumes:
+  mysql-data:

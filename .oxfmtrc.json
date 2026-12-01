@@ -1,0 +1,16 @@
+{
+  "semi": true,
+  "singleQuote": true,
+  "ignorePatterns": [
+    "backend/**",
+    "pnpm-lock.yaml",
+    "contracts/openapi.json",
+    "web/src/shared/api/schema.gen.ts",
+    "docs/source-plan.md",
+    "artifacts/**",
+    "var/**",
+    "playwright-report/**",
+    "test-results/**",
+    ".hallmark/**"
+  ]
+}

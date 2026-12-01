@@ -1,0 +1,30 @@
+/* Hallmark · Dose 青绿会诊，用户已选，tokens · v2.0.0 */
+:root {
+  --font-body: 'Source Han Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  --font-display: var(--font-body);
+  --color-paper: oklch(97.6% 0.011 88);
+  --color-surface: oklch(99.4% 0.006 130);
+  --color-soft: oklch(95% 0.025 160);
+  --color-ink: oklch(21% 0.025 170);
+  --color-muted: oklch(47% 0.024 165);
+  --color-rule: oklch(86.5% 0.022 140);
+  --color-accent: oklch(45% 0.12 160);
+  --color-accent-ink: oklch(99% 0.006 160);
+  --color-focus: oklch(40% 0.12 160);
+  --color-error: oklch(43% 0.12 30);
+  --color-capture: oklch(17% 0.025 165);
+  --color-capture-ink: oklch(91% 0.02 160);
+  --color-clear: transparent;
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --radius-control: 8px;
+  --radius-surface: 12px;
+  --container: 1280px;
+  --gutter: 32px;
+}

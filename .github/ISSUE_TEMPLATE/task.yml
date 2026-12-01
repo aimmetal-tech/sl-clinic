@@ -1,0 +1,31 @@
+name: 团队开发任务
+description: 明确负责人、依赖、模块边界和验收证据
+title: '[A/B/C/D] '
+body:
+  - type: dropdown
+    id: owner
+    attributes:
+      label: 负责人
+      options: ['A 患者端', 'B 公共前端与医生端', 'C 后端与环境', 'D 切片与识别']
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 交付目标与目录范围
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: 依赖任务与接口交接
+      description: 写明需要谁先交付什么；无依赖时填写“无”。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收行为与证据
+      description: 写明操作步骤、预期结果、测试命令和样例位置。
+    validations:
+      required: true

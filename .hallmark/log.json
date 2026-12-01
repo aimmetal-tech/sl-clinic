@@ -1,0 +1,32 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "dose",
+  "axes": [
+   "light",
+   "grotesk-sans",
+   "chromatic-green"
+  ],
+  "hero": "none",
+  "nav": "task top bar",
+  "footer": "session state",
+  "imagery": "live camera",
+  "photos": [],
+  "entry": "web/src/app/styles.css",
+  "fingerprint": "dose-live-transcript-clinical-review",
+  "sections": [
+   "patient capture",
+   "current transcript",
+   "review",
+   "clip rows"
+  ],
+  "signature": "live transcript beside clinical review",
+  "waived": [
+   "28b"
+  ],
+  "prompt": "手语问诊双端 Demo；用户选择 A 青绿会诊；思源黑体优先；内置浏览器验证",
+  "date": "2026-12-01",
+  "mode": "build"
+ }
+]

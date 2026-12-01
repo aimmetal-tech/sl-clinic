@@ -1,0 +1,36 @@
+{
+  "name": "signclinic-demo",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --dir web dev",
+    "dev:api": "uv run --project backend uvicorn signclinic.api.app:create_app --factory --host 127.0.0.1 --port 8000 --reload --reload-dir backend/src",
+    "dev:worker": "uv run --project backend python -m signclinic.worker.runner",
+    "db:up": "docker compose --profile test up -d --wait",
+    "db:down": "docker compose --profile test down",
+    "db:migrate": "uv run --project backend signclinic-db",
+    "contracts:generate": "uv run --project backend signclinic-contracts && openapi-typescript contracts/openapi.json -o web/src/shared/api/schema.gen.ts",
+    "contracts:check": "node scripts/check-contracts.mjs",
+    "lint": "oxlint --deny-warnings --type-aware --type-check web scripts playwright.config.ts",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "typecheck": "tsrs --noEmit --fast -p web/tsconfig.json && tsrs --noEmit --fast -p tsconfig.json",
+    "test:web": "pnpm --dir web test",
+    "test:backend": "uv run --project backend pytest backend/tests",
+    "check:backend": "uv run --project backend ruff check backend && uv run --project backend ruff format --check backend",
+    "build": "pnpm --dir web build",
+    "test:e2e": "uv run --project backend signclinic-db --test && playwright test",
+    "check": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.19.4",
+    "openapi-typescript": "^7.10.1",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "tsrs": "7.1.0-beta.tsrs7"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "pnpm@12.6.0"
+}

@@ -1,0 +1,53 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_only
+          MYSQL_DATABASE: signclinic_test
+          MYSQL_USER: signclinic
+          MYSQL_PASSWORD: ci_test_only
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_root_only --silent"
+          --health-interval=5s --health-timeout=3s --health-retries=30
+    env:
+      DATABASE_URL: mysql+pymysql://signclinic:ci_test_only@127.0.0.1:3306/signclinic_test?charset=utf8mb4
+      TEST_DATABASE_URL: mysql+pymysql://signclinic:ci_test_only@127.0.0.1:3306/signclinic_test?charset=utf8mb4
+      PIPELINE_MODE: mock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.5'
+          python-version: '3.12'
+          enable-cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --project backend --frozen
+      - run: pnpm check
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-diagnostics
+          path: |
+            artifacts/
+            playwright-report/
+            test-results/
+          retention-days: 7
