@@ -82,9 +82,10 @@ adb reverse tcp:5173 tcp:5173
 ## 队员入口
 
 - [协作与交接](docs/collaboration.md)：负责人、分支、PR、契约变更。
-- [14 天任务表](docs/tasks.md)：任务依赖与验收节点。
-- [接口与算法边界](contracts/README.md)：REST、WS、任务状态和接入约定。
+- [14 天总览与任务导航](docs/tasks.md)：阶段里程碑与四人独立任务入口（[A](docs/tasks/member-a-patient-capture.md) / [B](docs/tasks/member-b-clinician-web.md) / [C](docs/tasks/member-c-backend-llm-deploy.md) / [D](docs/tasks/member-d-video-recognition-data.md)）。
+- [后端预定义接口与前端 Mock 指南](docs/api-contract-and-mock.md)：完整 REST/WS JSON 契约、状态机、错误码与前端 Mock 数据样例。
+- [接口与算法边界](contracts/README.md)：契约生成命令、鉴权摘要与 C/D 接入约定。
 - [验证记录](docs/verification.md)：自动化结果与待完成的真机检查。
-- [原始计划书](docs/source-plan.md)：保留原报告；前端选型以本 README 和锁文件为准。
+- [原始计划书](docs/source-plan.md)：保留原报告（`手语医疗问诊Demo-技术栈与分工报告.md` 全文副本）；前端选型以本 README 和锁文件为准。
 
 本轮没有实现 FFmpeg 真切片、RTMPose/GRU、真实 LLM 校订、CSL-Clinic 回放或云端部署。后续接入必须继续区分 source=live/mock/replay。

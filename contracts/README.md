@@ -2,6 +2,8 @@
 
 C 维护 backend/src/signclinic/api/schemas.py；pnpm contracts:generate 将 REST OpenAPI 与 WS 消息联合类型导出到 openapi.json，再生成 web/src/shared/api/schema.gen.ts。生成文件不手改。B 维护公共 REST/WS 客户端，A 直接复用。
 
+完整的预定义 REST/WS 请求响应 JSON 示例、错误码表、状态机与前端离线 Mock 数据样例见 [docs/api-contract-and-mock.md](../docs/api-contract-and-mock.md)。
+
 ## 配对与身份
 
 POST /api/sessions 返回 sessionId、pairToken 和 clinicianToken。配对令牌 15 分钟内有效，成功加入后只能消费一次。患者页链接使用 /patient#pair=令牌；POST /api/sessions/join 用 pairToken 换取 patientToken。加入成功后清理 fragment，并按角色保存到当前标签页 sessionStorage。
