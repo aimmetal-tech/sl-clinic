@@ -27,6 +27,7 @@ a313-0/
 |-- contracts/            # C：生成契约，B 消费类型
 |-- scripts/              # B/C：跨平台检查入口
 |-- docs/                 # 计划书、协作、任务、验证记录
+|-- .agents/              # 项目级 Agent Skill（pr-rules 协作规范、hallmark 设计 Skill）
 |-- .github/              # C：CI、Issue 与 PR 模板
 |-- .gitattributes        # 统一源码行尾，保持跨平台检查一致
 |-- .hallmark/            # B：已选设计的来源与检查记录
