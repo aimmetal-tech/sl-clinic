@@ -47,7 +47,9 @@ export default defineConfig({
     },
     {
       name: 'Web',
-      command: 'pnpm --dir web dev --port 5174',
+      // Keep Vite in the process group Playwright cleans up.
+      command: 'node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5174',
+      cwd: 'web',
       url: 'http://127.0.0.1:5174',
       env: { API_PROXY_TARGET: 'http://127.0.0.1:8001', DEV_HTTPS_CERT: '', DEV_HTTPS_KEY: '' },
       reuseExistingServer: false,

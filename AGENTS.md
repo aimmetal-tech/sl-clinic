@@ -49,7 +49,7 @@ a313-0/
 ## 验证与提交
 
 - pnpm check：格式、Oxlint、tsrs、Vitest、构建、Ruff、Pytest 与契约检查。
-- pnpm test:e2e：真实 API、独立 Worker 和 MySQL 的双浏览器闭环。
+- pnpm test:e2e 通过真实 API、独立 Worker 和 MySQL 验证双浏览器闭环。Playwright 直接启动 Vite，使 Web 服务在 Linux 上随测试退出。
 - pnpm dev:worker 通过 Python 模块启动，避免 Windows 锁住项目自身的可执行启动器。
 - 用户指定内置浏览器验证时，通过该浏览器操作真实页面；Playwright 测试文件继续用于团队与 CI，分别记录验证范围。
 - 测试数据库独立于开发库，TEST_DATABASE_URL 的库名必须以 _test 结束。
