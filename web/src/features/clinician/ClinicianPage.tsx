@@ -325,13 +325,28 @@ export function ClinicianPage() {
           </div>
           {snapshot && clips.length > 0 && (
             <section className="triage" aria-label="急诊核对摘要">
-              <div>
+              <div className="triage-head">
                 <h2>急诊核对</h2>
-                <p>
-                  待核对 {summary.pending} 段 · 过敏 {summary.allergy.length} 段 · 用药{' '}
-                  {summary.medication.length} 段 · 否定 {summary.negation} 段 · 时间 {summary.time}{' '}
-                  段 · 拒识/低置信 {summary.uncertain.length} 段
-                </p>
+                <div className="triage-metrics">
+                  <span className="triage-metric">
+                    待核对 <strong>{summary.pending}</strong> 段
+                  </span>
+                  <span className="triage-metric">
+                    过敏 <strong>{summary.allergy.length}</strong> 段
+                  </span>
+                  <span className="triage-metric">
+                    用药 <strong>{summary.medication.length}</strong> 段
+                  </span>
+                  <span className="triage-metric">
+                    否定 <strong>{summary.negation}</strong> 段
+                  </span>
+                  <span className="triage-metric">
+                    时间 <strong>{summary.time}</strong> 段
+                  </span>
+                  <span className="triage-metric">
+                    拒识/低置信 <strong>{summary.uncertain.length}</strong> 段
+                  </span>
+                </div>
               </div>
               {summary.allergy.length > 0 && (
                 <div className="triage-list">
@@ -400,6 +415,7 @@ export function ClinicianPage() {
           {selected && (
             <div className="desk">
               <figure ref={currentClip} className="reading" aria-label="当前片段">
+                <p className="reading-kicker">当前片段</p>
                 <figcaption className="reading-meta">
                   <span>
                     录制 {selected.streamOrder} / 片段 {selected.sequence}
@@ -452,7 +468,9 @@ export function ClinicianPage() {
                 }
               />
               <section className="history">
-                <h2>问诊记录</h2>
+                <h2>
+                  问诊记录 <span className="history-count">{clips.length}</span>
+                </h2>
                 <div className="clip-list">
                   {clips.map((clip) => (
                     <button
