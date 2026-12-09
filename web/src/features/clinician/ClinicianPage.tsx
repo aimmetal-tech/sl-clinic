@@ -5,7 +5,14 @@ import { connectLive, type LiveChannel } from '../../shared/api/live';
 import type { Clip, SessionCredential, Snapshot } from '../../shared/api/types';
 import { Mark } from '../../shared/icons';
 import { mergeClips, mergeSnapshot } from '../../shared/merge';
+import { MOCK_CREATED, MOCK_SNAPSHOT } from '../../shared/mock/fixtures';
 import { errorMessage, loadSession, saveSession } from '../../shared/session';
+import { ReplayPanel } from './ReplayPanel';
+import { flagLabel, summarizeClips } from './summary';
+
+/** 仅开发环境生效的离线预览：/clinician?mock=1，默认仍连真实 /api。 */
+const MOCK_PREVIEW =
+  import.meta.env.DEV && new URLSearchParams(location.search).get('mock') === '1';
 
 const statusNames: Record<Clip['status'], string> = {
   queued: '等待处理',
@@ -18,12 +25,6 @@ const reviewNames: Record<Clip['reviewStatus'], string> = {
   pending: '待核对',
   confirmed: '已核对',
   repeat_requested: '需要重述',
-};
-const flagNames: Record<string, string> = {
-  time: '时间',
-  negation: '否定',
-  uncertain: '含义不确定',
-  correction_failed: '校订失败，已保留原文',
 };
 
 function Pairing({ token }: { token: string }) {
@@ -73,16 +74,27 @@ function Pairing({ token }: { token: string }) {
 function ReviewEditor({
   clip,
   token,
+  mock,
   onSaved,
 }: {
   clip: Clip;
   token: string;
+  mock?: boolean;
   onSaved: (clip: Clip) => void;
 }) {
   const [note, setNote] = useState(clip.reviewNote);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   async function save(reviewStatus: 'confirmed' | 'repeat_requested') {
+    if (mock) {
+      onSaved({
+        ...clip,
+        reviewStatus,
+        reviewNote: note,
+        version: clip.version + 1,
+      });
+      return;
+    }
     setSaving(true);
     setError('');
     try {
@@ -135,15 +147,30 @@ function ReviewEditor({
 
 export function ClinicianPage() {
   const currentClip = useRef<HTMLElement>(null);
-  const [session, setSession] = useState<SessionCredential | null>(() => loadSession('clinician'));
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [connection, setConnection] = useState<'connecting' | 'connected' | 'error'>('connecting');
+  const [session, setSession] = useState<SessionCredential | null>(() =>
+    MOCK_PREVIEW
+      ? {
+          sessionId: MOCK_CREATED.sessionId,
+          token: MOCK_CREATED.clinicianToken,
+          pairToken: MOCK_CREATED.pairToken,
+        }
+      : loadSession('clinician'),
+  );
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(() =>
+    MOCK_PREVIEW ? MOCK_SNAPSHOT : null,
+  );
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    MOCK_PREVIEW ? (MOCK_SNAPSHOT.clips[0]?.clipId ?? null) : null,
+  );
+  const [connection, setConnection] = useState<'connecting' | 'connected' | 'error'>(
+    MOCK_PREVIEW ? 'connected' : 'connecting',
+  );
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [replay, setReplay] = useState(false);
   useEffect(() => {
-    if (!session) return;
+    if (!session || MOCK_PREVIEW) return;
     let active = true;
     let live: LiveChannel | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -197,6 +224,12 @@ export function ClinicianPage() {
     };
   }, [session, retry]);
   async function create() {
+    if (MOCK_PREVIEW) {
+      setSnapshot(MOCK_SNAPSHOT);
+      setSelectedId(MOCK_SNAPSHOT.clips[0]?.clipId ?? null);
+      setError('');
+      return;
+    }
     if (session && !window.confirm('新建后将切换当前会话，尚未保存的复核备注不会保留。继续吗？'))
       return;
     setBusy(true);
@@ -219,7 +252,25 @@ export function ClinicianPage() {
       setBusy(false);
     }
   }
+  if (replay) return <ReplayPanel onExit={() => setReplay(false)} />;
   const clips = snapshot?.clips ?? [];
+  const summary = summarizeClips(clips);
+  const usingMock = MOCK_PREVIEW || clips.some((clip) => clip.source === 'mock');
+  const sourceLabel = MOCK_PREVIEW
+    ? 'Mock 演示'
+    : clips.length === 0
+      ? '等待会话'
+      : [
+          ...new Set(
+            clips.map((clip) =>
+              clip.source === 'mock'
+                ? '模拟识别'
+                : clip.source === 'replay'
+                  ? '演示回放'
+                  : '实拍识别',
+            ),
+          ),
+        ].join(' / ');
   const selected = clips.find((clip) => clip.clipId === selectedId) ?? clips[0];
   const recording = snapshot?.streams.some((stream) => stream.state === 'recording');
   const lastStream = snapshot?.streams.at(-1);
@@ -231,7 +282,8 @@ export function ClinicianPage() {
           手语问诊
         </a>
         <div className="header-actions">
-          <span className="mock-label">Mock 演示</span>
+          <span className={usingMock ? 'mock-label' : 'source-label'}>{sourceLabel}</span>
+          <button onClick={() => setReplay(true)}>演示回放</button>
           {session && (
             <button disabled={busy} onClick={() => void create()}>
               新建会话
@@ -257,7 +309,7 @@ export function ClinicianPage() {
           <div className="session-heading">
             <div>
               <h1>当前问诊</h1>
-              <p>普通问诊</p>
+              <p>普通问诊 / 急诊核对</p>
             </div>
             <span className="connection" role="status">
               {connection === 'error'
@@ -271,6 +323,52 @@ export function ClinicianPage() {
                       : '等待配对'}
             </span>
           </div>
+          {snapshot && clips.length > 0 && (
+            <section className="triage" aria-label="急诊核对摘要">
+              <div>
+                <h2>急诊核对</h2>
+                <p>
+                  待核对 {summary.pending} 段 · 过敏 {summary.allergy.length} 段 · 用药{' '}
+                  {summary.medication.length} 段 · 否定 {summary.negation} 段 · 时间 {summary.time}{' '}
+                  段 · 拒识/低置信 {summary.uncertain.length} 段
+                </p>
+              </div>
+              {summary.allergy.length > 0 && (
+                <div className="triage-list">
+                  {summary.allergy.map((clip) => (
+                    <button
+                      key={clip.clipId}
+                      className="triage-item"
+                      onClick={() => {
+                        setSelectedId(clip.clipId);
+                        currentClip.current?.scrollIntoView({ block: 'start' });
+                      }}
+                    >
+                      过敏 {clip.streamOrder}-{clip.sequence}：
+                      {clip.correctedText || clip.rawText || '待识别'}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {summary.medication.length > 0 && (
+                <div className="triage-list">
+                  {summary.medication.map((clip) => (
+                    <button
+                      key={clip.clipId}
+                      className="triage-item"
+                      onClick={() => {
+                        setSelectedId(clip.clipId);
+                        currentClip.current?.scrollIntoView({ block: 'start' });
+                      }}
+                    >
+                      用药 {clip.streamOrder}-{clip.sequence}：
+                      {clip.correctedText || clip.rawText || '待识别'}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
           {error && (
             <div className="connection-error" role="alert">
               <p>{error}</p>
@@ -323,7 +421,7 @@ export function ClinicianPage() {
                 )}
                 {selected.reviewFlags.length > 0 && (
                   <p className="attention">
-                    需核对：{selected.reviewFlags.map((flag) => flagNames[flag] ?? flag).join('、')}
+                    需核对：{selected.reviewFlags.map((flag) => flagLabel(flag)).join('、')}
                   </p>
                 )}
                 {selected.error && (
@@ -344,6 +442,7 @@ export function ClinicianPage() {
                 key={selected.clipId}
                 clip={selected}
                 token={session.token}
+                mock={MOCK_PREVIEW}
                 onSaved={(saved) =>
                   setSnapshot((previous) =>
                     previous
