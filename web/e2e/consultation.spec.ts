@@ -6,7 +6,7 @@ async function assertFits(page: import('@playwright/test').Page) {
 
 test('双端录制、实时推送、复核、刷新恢复与响应式布局', async ({ page, browser }) => {
   await page.goto('/clinician');
-  await page.getByRole('button', { name: '创建会话', exact: true }).click();
+  await page.getByRole('button', { name: '创建本次问诊', exact: true }).click();
   const link = page.getByRole('link', { name: '打开患者页' });
   await expect(link).toBeVisible();
   await expect(page.getByRole('img', { name: '患者加入本次问诊的二维码' })).toBeVisible();
@@ -21,23 +21,27 @@ test('双端录制、实时推送、复核、刷新恢复与响应式布局', as
   await patient.getByRole('button', { name: '开始录制', exact: true }).click();
   await expect(patient.getByRole('status')).toHaveText('正在录制并上传');
   await expect(page.getByRole('heading', { name: '以前用过，最近没有用' })).toBeVisible();
-  await expect(page.getByRole('status').first()).toHaveText('患者正在录制');
+  await expect(page.locator('.patient-meta')).toContainText('录制中');
   await expect(page.getByText('来源：模拟识别')).toBeVisible();
   await assertFits(patient);
   await assertFits(page);
   await patient.screenshot({ path: 'artifacts/patient-recording.png', fullPage: true });
-  await page.getByLabel('复核备注').fill('已核对两段时间和各自用药状态');
-  await page.getByRole('button', { name: '已核对', exact: true }).click();
-  await expect(page.locator('.review-state')).toHaveText('已核对');
+  await page.getByLabel('补充说明（可选）').fill('已核对两段时间和各自用药状态');
+  await page.getByRole('button', { name: '确认无误，下一句', exact: true }).click();
+  await expect(page.locator('.review-state')).toHaveText('已确认');
   await page.screenshot({ path: 'artifacts/clinician-desktop.png', fullPage: true });
   await patient.getByRole('button', { name: '结束录制', exact: true }).click();
-  await expect(patient.getByRole('button', { name: '开始录制', exact: true })).toBeEnabled();
+  await expect(patient.getByRole('button', { name: '继续补充一段', exact: true })).toBeEnabled();
+  await expect(patient.locator('.record-status')).toHaveText('已发送，等待医护核对');
   expect(
     await patient.locator('video').evaluate((video: HTMLVideoElement) => video.srcObject),
   ).toBeNull();
+  await patient.getByRole('button', { name: '完成表达', exact: true }).click();
+  await expect(patient.locator('.record-status')).toHaveText('已完成表达，请将手机交给医护');
+  await expect(patient.getByText('可以放下手机了')).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel('复核备注')).toHaveValue('已核对两段时间和各自用药状态');
-  await expect(page.locator('.review-state')).toHaveText('已核对');
+  await expect(page.getByLabel('补充说明（可选）')).toHaveValue('已核对两段时间和各自用药状态');
+  await expect(page.locator('.review-state')).toHaveText('已确认');
   await page.setViewportSize({ width: 1024, height: 768 });
   await assertFits(page);
   await page.screenshot({ path: 'artifacts/clinician-tablet.png', fullPage: true });
