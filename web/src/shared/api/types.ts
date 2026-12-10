@@ -4,6 +4,7 @@ export type Snapshot = components['schemas']['SessionSnapshot'];
 export type Created = components['schemas']['SessionCreated'];
 export type Joined = components['schemas']['SessionJoined'];
 export type Review = components['schemas']['ReviewRequest'];
+export type Health = components['schemas']['Health'];
 export type ClientEvent = components['schemas']['ClientEvent'];
 export type ServerEvent = components['schemas']['ServerEvent'];
 export type SessionCredential = { sessionId: string; token: string; pairToken?: string };

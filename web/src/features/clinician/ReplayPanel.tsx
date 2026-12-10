@@ -44,9 +44,7 @@ export function ReplayPanel({ onExit }: { onExit: () => void }) {
       <div className="replay-body">
         <section className="replay-stage" aria-label="演示视频">
           {videoMissing ? (
-            <p className="replay-placeholder">
-              演示视频待接入：将 CSL-Clinic 片段放到 web/public/replay/csl-clinic.mp4 后即可播放。
-            </p>
+            <p className="replay-placeholder">演示视频暂未接入，请先阅读下方参考译文与核对标记。</p>
           ) : (
             <video
               className="replay-video"
@@ -68,7 +66,7 @@ export function ReplayPanel({ onExit }: { onExit: () => void }) {
         <section className="replay-reading" aria-label="当前回放片段">
           <p className="replay-meta">
             <span>
-              录制 {clip.streamOrder} / 片段 {clip.sequence}
+              第 {clip.streamOrder} 次录制 · 第 {clip.sequence} 句
             </span>
             <span>来源：演示回放</span>
           </p>

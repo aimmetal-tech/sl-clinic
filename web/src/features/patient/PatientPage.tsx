@@ -19,6 +19,9 @@ function Capture({ session }: { session: SessionCredential }) {
   const controller = useRef<RecordingController | null>(null);
   const [state, setState] = useState<RecordingState>('idle');
   const [error, setError] = useState('');
+  const [sent, setSent] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const previous = useRef<RecordingState>('idle');
   useEffect(() => {
     const recording = new RecordingController({
       getMedia: () => {
@@ -32,6 +35,8 @@ function Capture({ session }: { session: SessionCredential }) {
       connect: () => connectLive(session.sessionId, session.token),
       createRecorder: browserRecorder,
       onState(next, message) {
+        if (previous.current === 'stopping' && next === 'idle') setSent((count) => count + 1);
+        previous.current = next;
         setState(next);
         setError(message || '');
       },
@@ -43,6 +48,7 @@ function Capture({ session }: { session: SessionCredential }) {
     return () => recording.destroy();
   }, [session.sessionId, session.token]);
   const active = state === 'recording' || state === 'stopping';
+  const sentIdle = state === 'idle' && sent > 0;
   return (
     <section className="patient-body">
       <div className="section-title">
@@ -67,23 +73,58 @@ function Capture({ session }: { session: SessionCredential }) {
         )}
       </div>
       <p className="record-status" role="status">
-        {labels[state]}
+        {finished
+          ? '已完成表达，请将手机交给医护'
+          : sentIdle
+            ? '已发送，等待医护核对'
+            : labels[state]}
       </p>
+      {sentIdle && !finished && (
+        <p className="sent-note">已发送 {sent} 段；如还有内容，可以继续补充。</p>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
-      <button
-        className="primary record-button"
-        disabled={state === 'starting' || state === 'stopping'}
-        onClick={() => {
-          if (active) controller.current!.stop();
-          else void controller.current!.start();
-        }}
-      >
-        {active ? '结束录制' : state === 'starting' ? '正在连接' : '开始录制'}
-      </button>
+      {finished ? (
+        <div className="record-done">
+          <strong>可以放下手机了</strong>
+          <p>医护会在平板上逐句核对，如需补充，医生会请你继续说。</p>
+          <button
+            onClick={() => {
+              setFinished(false);
+              void controller.current!.start();
+            }}
+          >
+            继续补充
+          </button>
+        </div>
+      ) : (
+        <div className="record-actions">
+          <button
+            className="primary record-button"
+            disabled={state === 'starting' || state === 'stopping'}
+            onClick={() => {
+              if (active) controller.current!.stop();
+              else void controller.current!.start();
+            }}
+          >
+            {active
+              ? '结束录制'
+              : state === 'starting'
+                ? '正在连接'
+                : sentIdle
+                  ? '继续补充一段'
+                  : '开始录制'}
+          </button>
+          {sentIdle && (
+            <button className="record-finish" onClick={() => setFinished(true)}>
+              完成表达
+            </button>
+          )}
+        </div>
+      )}
       <p className="source-note">Mock 演示：视频会上传，识别结果为模拟数据。</p>
     </section>
   );

@@ -1,4 +1,4 @@
-import type { Clip, Created, Joined, Review, Snapshot } from './types';
+import type { Clip, Created, Health, Joined, Review, Snapshot } from './types';
 
 async function request<T>(path: string, token?: string, body?: unknown): Promise<T> {
   const response = await fetch(path, {
@@ -29,6 +29,7 @@ async function request<T>(path: string, token?: string, body?: unknown): Promise
   return data as T;
 }
 export const createSession = () => request<Created>('/api/sessions', undefined, {});
+export const getHealth = () => request<Health>('/api/health');
 export const joinSession = (pairToken: string) =>
   request<Joined>('/api/sessions/join', undefined, { pairToken });
 export const getSnapshot = (sessionId: string, token: string) =>
